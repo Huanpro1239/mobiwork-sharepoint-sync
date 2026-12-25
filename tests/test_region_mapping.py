@@ -73,9 +73,11 @@ class RegionMappingTests(unittest.TestCase):
         self.assertEqual([row["ma_nv"] for row in enriched], [row["ma_nv"] for row in records])
         self.assertEqual([row["vung_code"] for row in enriched], ["UNMAPPED"] * 3 + ["MB"])
 
-        with self.assertLogs("mobiwork_sync", level="WARNING") as strict_logs:
-            with self.assertRaises(ValueError) as raised:
-                enrich_visit_records(records, region_map=mapping, strict=True)
+        with (
+            self.assertLogs("mobiwork_sync", level="WARNING") as strict_logs,
+            self.assertRaises(ValueError) as raised,
+        ):
+            enrich_visit_records(records, region_map=mapping, strict=True)
         error = str(raised.exception)
         self.assertIn("2 distinct employee key(s)", error)
         for diagnostic in (warning, "\n".join(strict_logs.output), error):
