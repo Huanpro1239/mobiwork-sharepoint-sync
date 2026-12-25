@@ -88,19 +88,16 @@ def enrich_visit_records(
         enriched.append(row)
 
     if unmapped:
-        sample = ", ".join(
-            f"{employee}({prefix})" for employee, prefix in sorted(unmapped.items())[:20]
-        )
+        unmapped_count = len(unmapped)
         LOG.warning(
-            "Visit employee-region mapping incomplete; preserving %s row source(s) as "
-            "UNMAPPED. Sample employees/prefixes: %s",
-            len(unmapped),
-            sample,
+            "Visit employee-region mapping incomplete; preserving rows as UNMAPPED. "
+            "Distinct unmapped employee keys: %s",
+            unmapped_count,
         )
         if is_strict:
             raise ValueError(
                 "Visit employee-region mapping is incomplete. "
-                f"Unmapped employees/prefixes: {sample}. "
+                f"Unmapped employees/prefixes: {unmapped_count} distinct employee key(s). "
                 "Update config/employee_regions.json; loai_kh is intentionally not used as fallback."
             )
     return enriched
